@@ -1,0 +1,54 @@
+=============================================================
+          PANDUAN APLIKASI JST - PERCEPTRON
+=============================================================
+
+1. TENTANG APLIKASI
+Aplikasi ini adalah simulasi Jaringan Syaraf Tiruan (JST) sederhana berbasis web yang menggunakan algoritma pembelajaran Perceptron. 
+Aplikasi ini dirancang untuk memudahkan pemahaman proses training (pelatihan), visualisasi perubahan bobot, 
+dan pengujian model secara interaktif langsung dari browser tanpa perlu menginstall apapun.
+
+=============================================================
+2. PENJELASAN SINGKAT TENTANG PERCEPTRON
+Perceptron adalah salah satu model JST yang paling sederhana, digunakan untuk klasifikasi biner (membagi data ke dalam 2 kelas).
+
+Cara Kerja:
+- Input (X1, X2) dikalikan dengan bobot (W1, W2) lalu ditambahkan dengan Bias (Wb) untuk menghasilkan nilai Net.
+  Rumus: Net = (X1 * W1) + (X2 * W2) + Wb
+
+- Nilai Net kemudian dimasukkan ke dalam "Fungsi Aktivasi" untuk menghasilkan Output. Pada aplikasi ini kita menggunakan fungsi Step (Bipolar):
+  Jika Net > Threshold (θ)  => Output = 1
+  Jika Net < Threshold (θ)  => Output = -1
+  Jika Net = Threshold (θ)  => Output = 0
+
+- Jika Output tidak sama dengan Target (Mismatch / Misklasifikasi), maka Bobot dan Bias akan di-update (diperbarui). 
+  Rumus Update Bobot:
+  W_baru = W_lama + [ LearningRate * (Target - Output) * Input ]
+  
+  Rumus Update Bias (Sesuai penyesuaian perhitungan manual tugas):
+  Wb_baru = Wb_lama + [ LearningRate * Target ]
+
+=============================================================
+3. FITUR-FITUR APLIKASI
+- Konfigurasi Jaringan: Pengguna dapat mengatur Learning Rate (α), Threshold (θ), Maksimum Epoch, serta Nilai Inisialisasi Bobot Awal (W1, W2, Bias).
+- Dataset Preset: Tersedia data bawaan Bipolar (-1, 1) untuk logika OR, AND, dan NAND.
+- Custom Dataset: Pengguna bisa menambah, menghapus, atau mengubah dataset secara manual sesuai kebutuhan.
+- Visualisasi Diagram: Diagram jaringan syaraf yang berubah warna secara real-time berdasarkan hasil prediksi.
+- Tabel Iterasi: Melacak perubahan bobot dan bias pada setiap baris data per epoch, layaknya tabel perhitungan manual.
+- Grafik Misklasifikasi: Menampilkan grafik penurunan jumlah kesalahan prediksi di setiap epoch.
+- Panel Pengujian: Untuk menguji model yang sudah ditraining dengan data masukan baru.
+
+=============================================================
+4. STRUKTUR KODE PROGRAM
+Aplikasi ini dibangun menggunakan murni HTML, CSS, dan JavaScript tanpa framework tambahan. Terdiri dari 4 file utama:
+
+1. index.html
+   Berisi struktur tata letak (layout) aplikasi web. Membagi layar menjadi beberapa seksi seperti pengaturan konfigurasi, dataset, diagram jaringan, dan hasil (tabel & grafik).
+
+2. style.css
+   Berisi aturan desain visual (styling). Menggunakan konsep "Dark Mode" yang modern, pewarnaan elemen, dan tata letak responsif agar nyaman dilihat.
+
+3. perceptron.js
+   Ini adalah "Otak" dari model JST. Berisi class `Perceptron` yang menangani semua proses matematis murni. Mulai dari perhitungan net, fungsi aktivasi, prediksi, hingga algoritma learning rule untuk mengupdate bobot per epoch.
+
+4. app.js
+   Ini adalah jembatan (Controller) antara tampilan web (index.html) dan otak JST (perceptron.js). File ini bertugas membaca input yang diketik user, menjalankan class Perceptron, lalu menggambar tabel iterasi, update grafik menggunakan Chart.js, serta merender diagram canvas.

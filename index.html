@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aplikasi JST — Model Perceptron</title>
+  <meta name="description" content="Aplikasi Jaringan Saraf Tiruan (JST) sederhana untuk training, simulasi, dan pengujian menggunakan model Perceptron." />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ============ HEADER ============ -->
+  <header>
+    <div class="header-content">
+      <div class="badge">Jaringan Saraf Tiruan</div>
+      <h1>Model <span class="gradient-text">Perceptron</span></h1>
+      <p>Aplikasi interaktif untuk training, simulasi, dan pengujian JST dengan model Perceptron</p>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ============ CONFIG + DATASET ============ -->
+    <div class="grid-2">
+
+      <!-- Konfigurasi -->
+      <section class="card" id="config-section">
+        <div class="card-header">
+          <span class="icon">⚙️</span>
+          <h2>Konfigurasi Jaringan</h2>
+        </div>
+
+        <div class="form-group">
+          <label for="learning-rate">Learning Rate (α)</label>
+          <input type="number" id="learning-rate" value="0.1" min="0.01" max="1" step="0.01" />
+        </div>
+
+        <div class="form-group">
+          <label for="threshold">Threshold (θ)</label>
+          <input type="number" id="threshold" value="1" min="-10" max="10" step="0.1" />
+        </div>
+
+        <div class="form-group">
+          <label for="max-epoch">Maksimum Epoch</label>
+          <input type="number" id="max-epoch" value="100" min="1" max="10000" step="1" />
+        </div>
+
+        <div class="form-group">
+          <label>Bobot Awal</label>
+          <div class="input-row">
+            <div class="form-group">
+              <label for="init-w1">W1</label>
+              <input type="number" id="init-w1" value="0" step="0.01" />
+            </div>
+            <div class="form-group">
+              <label for="init-w2">W2</label>
+              <input type="number" id="init-w2" value="0" step="0.01" />
+            </div>
+            <div class="form-group">
+              <label for="init-bias">Bias</label>
+              <input type="number" id="init-bias" value="0" step="0.01" />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Fungsi Aktivasi</label>
+          <div class="info-box">Step Function: 1 (net &gt; θ) &nbsp;|&nbsp; 0 (net = θ) &nbsp;|&nbsp; -1 (net &lt; θ)</div>
+        </div>
+      </section>
+
+      <!-- Dataset -->
+      <section class="card" id="dataset-section">
+        <div class="card-header">
+          <span class="icon">📊</span>
+          <h2>Dataset Training</h2>
+        </div>
+
+        <div class="form-group">
+          <label>Dataset Preset</label>
+          <div class="preset-buttons">
+            <button class="btn btn-secondary" id="load-or">⚡ OR Gate</button>
+            <button class="btn btn-secondary" id="load-and">⚡ AND Gate</button>
+            <button class="btn btn-secondary" id="load-nand">⚡ NAND Gate</button>
+          </div>
+        </div>
+
+        <div class="divider"><span>atau input manual</span></div>
+
+        <div class="input-row">
+          <div class="form-group">
+            <label for="input-x1">X1</label>
+            <input type="number" id="input-x1" value="-1" step="1" />
+          </div>
+          <div class="form-group">
+            <label for="input-x2">X2</label>
+            <input type="number" id="input-x2" value="-1" step="1" />
+          </div>
+          <div class="form-group">
+            <label for="input-target">Target</label>
+            <input type="number" id="input-target" value="0" min="-1" max="1" step="1" />
+          </div>
+          <button class="btn btn-accent" id="add-data" title="Tambah Data">＋</button>
+        </div>
+
+        <div class="table-container">
+          <table id="dataset-table">
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>X1</th>
+                <th>X2</th>
+                <th>Target</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="dataset-body"></tbody>
+          </table>
+        </div>
+
+        <button class="btn btn-danger" id="clear-data">🗑️ Hapus Semua Data</button>
+      </section>
+    </div>
+
+    <!-- ============ NETWORK DIAGRAM ============ -->
+    <section class="card" id="network-section">
+      <div class="card-header">
+        <span class="icon">🧠</span>
+        <h2>Arsitektur Jaringan</h2>
+      </div>
+      <canvas id="network-canvas"></canvas>
+      <div class="network-info">
+        <div class="weight-display" id="weight-display">
+          <span>W1: <strong id="w1-display">—</strong></span>
+          <span>W2: <strong id="w2-display">—</strong></span>
+          <span>Bias: <strong id="bias-display">—</strong></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TRAINING CONTROLS ============ -->
+    <section class="card" id="training-section">
+      <div class="card-header">
+        <span class="icon">🎯</span>
+        <h2>Training</h2>
+      </div>
+      <div class="training-controls">
+        <button class="btn btn-primary btn-lg" id="train-btn">
+          ▶ Mulai Training
+        </button>
+        <button class="btn btn-secondary" id="reset-btn">
+          🔄 Reset
+        </button>
+      </div>
+
+      <div class="training-status" id="training-status" style="display: none;">
+        <div class="status-grid">
+          <div class="status-item">
+            <span class="status-label">Epoch</span>
+            <span class="status-value" id="epoch-display">0</span>
+          </div>
+          <div class="status-item">
+            <span class="status-label">Total Misklasifikasi</span>
+            <span class="status-value" id="error-display">0</span>
+          </div>
+          <div class="status-item">
+            <span class="status-label">Status</span>
+            <span class="status-value" id="convergence-display">—</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ RESULTS: ERROR CHART ============ -->
+    <section class="card" id="results-container" style="display: none;">
+      <div class="card-header">
+        <span class="icon">📈</span>
+        <h2>Grafik Misklasifikasi per Epoch</h2>
+      </div>
+      <div class="chart-container">
+        <canvas id="error-chart"></canvas>
+      </div>
+    </section>
+
+    <!-- ============ ITERATION TABLE ============ -->
+    <section class="card" id="iteration-section" style="display: none;">
+      <div class="card-header">
+        <span class="icon">📋</span>
+        <h2>Tabel Iterasi Training</h2>
+      </div>
+      <div class="table-container table-scroll">
+        <table id="iteration-table">
+          <thead>
+            <tr>
+              <th>Epoch</th>
+              <th>Input (X1, X2)</th>
+              <th>Target</th>
+              <th>Output</th>
+              <th>Update?</th>
+              <th>W1</th>
+              <th>W2</th>
+              <th>Bias</th>
+            </tr>
+          </thead>
+          <tbody id="iteration-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ============ TESTING ============ -->
+    <section class="card" id="testing-section">
+      <div class="card-header">
+        <span class="icon">🧪</span>
+        <h2>Pengujian / Prediksi</h2>
+      </div>
+      <div class="test-container">
+        <div class="input-row">
+          <div class="form-group">
+            <label for="test-x1">X1</label>
+            <input type="number" id="test-x1" value="0" step="1" />
+          </div>
+          <div class="form-group">
+            <label for="test-x2">X2</label>
+            <input type="number" id="test-x2" value="0" step="1" />
+          </div>
+          <button class="btn btn-primary" id="predict-btn">🔍 Prediksi</button>
+        </div>
+
+        <div class="result-box" id="result-box" style="display: none;">
+          <div class="result-label">Hasil Prediksi</div>
+          <div class="result-value" id="result-value">—</div>
+          <div class="result-detail" id="result-detail"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FOOTER ============ -->
+    <footer>
+      <p>Aplikasi JST — Model Perceptron | Tugas Kelompok</p>
+    </footer>
+
+  </main>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="perceptron.js"></script>
+  <script src="app.js"></script>
+
+</body>
+</html>
